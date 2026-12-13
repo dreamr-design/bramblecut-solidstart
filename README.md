@@ -42,7 +42,7 @@ Write the finished static site to `.output/public/`:
 npm run build
 ```
 
-The site title, description and every service setting live in `src/site.config.js`. Pages are `src/routes/<route>.jsx`; the shared header and footer are `src/app.jsx`, and the document head is `src/entry-server.jsx`; styles, scripts and images sit in `public/assets/`. Every page prerenders to plain HTML that loads no Solid code in the browser, and links are plain `<a>` tags, so every page load runs `public/assets/js/main.js`. Blog posts are `posts/*.html`, each opening with a front matter block; `src/lib/posts.js` reads them newest first, `src/routes/blog/index.jsx` and `src/routes/blog/page/[number].jsx` list them 6 at a time through `src/components/PostList.jsx`, and `src/routes/blog/[slug].jsx` shows one.
+Every service setting lives in `src/site.config.js`, with the site title and description, which no page shows until your own markup reads them. Pages are `src/routes/<route>.jsx`, each setting its title and description in its `<Title>` and `<Meta>` tags; the shared header and footer are `src/app.jsx`, and the document head is `src/entry-server.jsx`; styles, scripts and images sit in `public/assets/`. Every page prerenders to plain HTML that loads no Solid code in the browser, and links are plain `<a>` tags, so every page load runs `public/assets/js/main.js`. Blog posts are `posts/*.html`, each opening with a front matter block; `src/lib/posts.js` reads them newest first, `src/routes/blog/index.jsx` and `src/routes/blog/page/[number].jsx` list them 6 at a time through `src/components/PostList.jsx`, and `src/routes/blog/[slug].jsx` shows one.
 
 To deploy, connect the repo to Netlify: the included `netlify.toml` runs that same build and publishes `.output/public`. Any static host works the same way.
 
@@ -62,6 +62,8 @@ To deploy, connect the repo to Netlify: the included `netlify.toml` runs that sa
 - `/about/` About the farm
 - `/contact/` Write to the farm
 - `/blog/` Farm notes
+
+The pages show the email address support@dreamr.design: replace it with your own.
 
 ## Settings
 

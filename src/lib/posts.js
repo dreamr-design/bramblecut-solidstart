@@ -2,23 +2,46 @@ const FILES = import.meta.glob('/posts/*.html', { query: '?raw', import: 'defaul
 const POSTS_PER_PAGE = 6;
 const BLOG_URL = '/blog/';
 
+// A post file's front matter block between --- lines
+const FRONT_MATTER = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/;
+
+// A post file's front matter values, a quoted one read as the JSON string it is
+function frontMatter(text, where = 'a post') {
+  const match = FRONT_MATTER.exec(text);
+  const front = {};
+  for (const line of (match ? match[1] : '').split(/\r?\n/)) {
+    const at = line.indexOf(':');
+    if (at < 1) continue;
+    const key = line.slice(0, at).trim();
+    const value = line.slice(at + 1).trim();
+    if (!value.startsWith('"')) front[key] = value;
+    else {
+      try {
+        front[key] = JSON.parse(value);
+      } catch {
+        throw new Error(`${where}: ${key} is not a JSON string`);
+      }
+    }
+  }
+  return front;
+}
+
+// A post's slug: its file name less the extension and a leading yyyy-mm-dd- date
+function slugOf(fileName) {
+  return fileName.replace(/\.[^.]+$/, '').replace(/^\d{4}-\d{2}-\d{2}-/, '');
+}
+
 /**
  * Read one post file: its front matter block, then the article body HTML
  * @param {string} file - A /posts/<yyyy-mm-dd>-<slug>.html path
  * @param {string} text - The file's text
- * @returns {object} { slug, title, description, date, published, cover, url, content }
+ * @returns {object} { slug, title, description, date, published, cover, alt, url, content }
  */
 function readPost(file, text) {
-  const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/.exec(text);
+  const match = FRONT_MATTER.exec(text);
   if (!match) throw new Error(`${file} has no front matter block`);
-  const front = {};
-  for (const line of match[1].split(/\r?\n/)) {
-    const at = line.indexOf(':');
-    if (at < 1) continue;
-    const value = line.slice(at + 1).trim();
-    front[line.slice(0, at).trim()] = value.startsWith('"') ? JSON.parse(value) : value;
-  }
-  const slug = file.replace(/^.*\//, '').replace(/\.html$/, '').replace(/^\d{4}-\d{2}-\d{2}-/, '');
+  const front = frontMatter(text, `${file}`);
+  const slug = slugOf(file.replace(/^.*\//, ''));
   return {
     slug,
     title: front.title,
@@ -26,6 +49,7 @@ function readPost(file, text) {
     date: new Date(front.date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }),
     published: front.date,
     cover: front.cover ? `/assets/${front.cover}` : '',
+    alt: front.alt || '',
     url: `${BLOG_URL}${slug}/`,
     content: text.slice(match[0].length).trim(),
   };
